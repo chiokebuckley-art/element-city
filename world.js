@@ -1,6 +1,6 @@
 import * as T from './engine.js'
-export function start(canvas,onHit){
- const scene=new T.Scene(),cam=new T.OrthographicCamera(-12,12,10,-10,.1,180),r=new T.WebGLRenderer({canvas,antialias:true,alpha:false})
+export function start(canvas,onHit,field){
+ const scene=new T.Scene(),over=new T.OrthographicCamera(-12,12,10,-10,.1,180),r=new T.WebGLRenderer({canvas,antialias:true,alpha:false})
  r.setPixelRatio(Math.min(devicePixelRatio,1.65))
  const sun=new T.DirectionalLight(0xffefd6,2.3),sky=new T.HemisphereLight(0xfffaff,0x99c9df,1.9)
  sun.position.set(-9,18,7);scene.add(sun,sky)
@@ -15,7 +15,7 @@ export function start(canvas,onHit){
  function C(p,c,x,y,z,w,h,t=1,n=12){let k=t+','+n;if(!geo.has(k))geo.set(k,new T.CylinderGeometry(t,1,1,n));return shape(p,geo.get(k),c,x,y,z,w,h,w)}
  const blue=0x254573,cream=0xfff2cd,coral=0xff6748,gold=0xffba36,mint=0x40ddcb,brown=0x915338
  const water=B(scene,0x219ec5,0,-1.15,0,200,.4,200),waves=[],trees=[],places=[],targets=[],chests=[],towers=[],cars=[],clouds=[],parks=[]
- for(let i=0;i<155;i++)waves.push(B(scene,i%2?0x58d7df:0x39bbd2,rand()*74-37,-.92,rand()*74-37,.4+rand(),.04,.11))
+ for(let i=0;i<155;i++)waves.push(B(scene,i%2?0x58d7df:0x39bbd2,rand()*110-55,-.92,rand()*110-55,.4+rand(),.04,.11))
  function tree(p,x,z,k){
  let g=group(p,x,0,z);g.scale.setScalar(k);C(g,brown,0,.64,0,.17,1.28,1,7)
  if(rand()<.5){C(g,0x107d63,0,1.42,0,.84,1.85,0,7);C(g,0x39ba68,0,2,0,.62,1.58,0,7)}
@@ -30,8 +30,8 @@ export function start(canvas,onHit){
  B(g,brown,.89,2.56,-.5,.41,1.4,.47);return g}
  const colors=[coral,0x9b69ee,0x24b2dc,0x4680db,0x13b6a7,coral,gold,0x75c84c,0x5263cc,0xde5078]
  for(let i=0;i<10;i++){
- let a=i*Math.PI/5,x=Math.sin(a)*20,z=Math.cos(a)*20,g=group(scene,x,0,z);places.push(g)
- C(g,0x59dad6,0,-.88,0,8.4,.22,.97,16);C(g,0xffcc85,0,-.57,0,7.8,.72,.93,16);C(g,i===1?0xbac0ce:0x83d653,0,-.16,0,7.22,.34,1,16)
+ let a=i*Math.PI/5,x=Math.sin(a)*34,z=Math.cos(a)*34,g=group(scene,x,0,z);places.push(g)
+ C(g,0x59dad6,0,-.88,0,10.9,.22,.97,16);C(g,0xffcc85,0,-.57,0,10.45,.72,.93,16);C(g,i===1?0xbac0ce:0x83d653,0,-.16,0,9.76,.34,1,16)
  B(g,0xf3d398,0,.035,2.4,1.55,.06,6);C(g,0xf7dc99,0,.05,0,3.24,.09)
  let site=group(g,0,0,-.68);site.userData.hit=['site',i];targets.push(site)
  let tower=group(site);towers.push(tower)
@@ -42,10 +42,10 @@ export function start(canvas,onHit){
  else if(i===5||i===6){for(let l of [-1,1]){C(tower,coral,l,4,0,.46,2.3);C(tower,cream,l,4.61,0,.48,.41)}}
  else {S(tower,i===0?0x28bbc0:colors[i],0,2.88,0,1.86,1.6,1.86);C(tower,gold,0,4.44,0,.24,.43);C(tower,cream,0,5.12,0,.057,1.28);B(tower,coral,.47,5.47,0,.93,.54,.09)}
  let park=group(g,3.68,0,2.14);parks.push(park);C(park,cream,0,.2,0,1.21,.4);C(park,0x32cdeb,0,.43,0,1.07,.1);C(park,0x98faff,0,.81,0,.17,.75);S(park,0x73eafa,0,1.3,0,.34)
- for(let j=0;j<10;j++){let b=j*2.4;tree(g,Math.cos(b)*5.74,Math.sin(b)*5.74,.5+rand()*.83)}
+ for(let j=0;j<14;j++){let b=j*2.4;if(Math.abs(Math.cos(b))<.19)continue;tree(g,Math.cos(b)*8.48,Math.sin(b)*8.48,.5+rand()*.83)}
  let chest=group(g,-3.4,.15,2);chests.push(chest);chest.userData.hit=['chest',i];targets.push(chest)
  B(chest,brown,0,.43,0,1.36,.89,.91);for(let h of [.13,.73])B(chest,gold,0,h,0,1.41,.14,.95);B(chest,gold,0,.54,.49,.28,.31,.06)
- let bridge=group(scene,x/2,-.19,z/2);bridge.rotation.y=a;B(bridge,brown,0,0,0,2,.34,10);for(let j=-4;j<=4;j++)B(bridge,0xecaa5f,0,.18,j,2.15,.11,.93)
+ let bridge=group(scene,x/2,-.19,z/2);bridge.rotation.y=a;B(bridge,brown,0,0,0,3.4,.34,17);for(let j=-8;j<=8;j++)B(bridge,0xecaa5f,0,.18,j,3.5,.11,.93)
  }
  C(scene,0xffd290,0,-.47,0,10,.87);C(scene,0x73cd69,0,-.05,0,9.61,.16)
  C(scene,blue,0,.04,0,7,.12,1,48);C(scene,0x91d771,0,.11,0,5,.14,1,48)
@@ -59,46 +59,162 @@ export function start(canvas,onHit){
  if(i===2){C(g,0x30bcee,3,.05,-2,2,.1);for(let j=0;j<4;j++)O(g,0xe6f5ff,2+j*.4,.14,-2,.22,.08,.12)}
  if(i===5||i===6)for(let k=0;k<4;k++)steam.push(O(g,0xe3f5f6,k%2?1:-1,6,-.68,.4))
  if(i===6||i===7){C(g,cream,3.6,1.6,-2,.2,3.2,.6);let mill=group(g,3.6,3.23,-1.8);mills.push(mill);for(let k=0;k<3;k++){let arm=group(mill);arm.rotation.z=k*2*Math.PI/3;B(arm,cream,0,.76,0,.22,1.56,.09)}}
- let rock=group(g,3.41,.68,3.36);rock.userData.hit=['ore',i];targets.push(rock);ore.push(rock);O(rock,0x80faff,0,0,0,.43,.65,.43)
+ let rock=group(g,5.7,.68,2.9);rock.userData.hit=['ore',i];targets.push(rock);ore.push(rock);O(rock,0x80faff,0,0,0,.43,.65,.43)
  }
- let player=group(scene,0,.1,24),coat=C(player,coral,0,.8,0,.47,.93,.72),head=S(player,0xeab07b,0,1.53,0,.5),cap=S(player,blue,0,1.78,0,.54,.34,.53),legs=[],bot=group(scene)
+ let player=group(scene,0,.1,40),coat=C(player,coral,0,.8,0,.47,.93,.72),head=S(player,0xeab07b,0,1.53,0,.5),cap=S(player,blue,0,1.78,0,.54,.34,.53),legs=[],arms=[],bot=group(scene)
  B(player,blue,0,1.55,.43,.87,.25,.19);B(player,mint,0,1.56,.54,.67,.12,.04)
- for(let u of [-1,1]){legs.push(B(player,blue,u*.19,.28,0,.27,.58,.3));S(player,cream,u*.49,.83,0,.17,.34,.19)}
+ for(let u of [-1,1]){legs.push(B(player,blue,u*.19,.28,0,.27,.58,.3));arms.push(S(player,cream,u*.49,.83,0,.17,.34,.19))}
  S(bot,cream,0,0,0,.43,.39,.41);B(bot,blue,0,0,.33,.63,.27,.18);for(let u of [-1,1])S(bot,mint,u*.13,0,.45,.06)
  let pin=group(scene);O(pin,gold,0,0,0,.53,.82,.53);O(pin,cream,0,0,.37,.24,.37,.24)
- let aim=player.position.clone(),focus=aim.clone(),wide=false,home=true,night=false,rain=false,active=0
- let drops=[];for(let i=0;i<75;i++)drops.push(B(scene,0xb3faff,0,0,0,.025,.53,.025))
- function size(){let aspect=innerWidth/innerHeight,k=wide?32:home?10:9;k=Math.max(k,(wide?31:home?7:6)/aspect);Object.assign(cam,{left:-k*aspect,right:k*aspect,top:k,bottom:-k});cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight,false)}
- addEventListener('resize',size);size()
- let ray=new T.Raycaster(),ground=new T.Plane(new T.Vector3(0,1,0),-.1)
- canvas.onclick=e=>{if(home)return;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam)
- for(let h of ray.intersectObjects(targets,true)){let o=h.object;while(o&&!o.userData.hit)o=o.parent;if(o&&o.visible){onHit(...o.userData.hit);return}}
- let pos=ray.ray.intersectPlane(ground,new T.Vector3());if(pos&&Math.hypot(pos.x,pos.z)<28)aim.copy(pos)}
- let last=0
- function draw(ms){requestAnimationFrame(draw);if(ms-last<32||document.hidden)return;let dt=Math.min(.1,(ms-last)/1000),t=ms/1000;last=ms
- if(document.querySelector('dialog[open]'))return
+ const cam=new T.PerspectiveCamera(59,1,.08,155),fog=new T.Fog(0x99e5ff,21,62)
+ scene.background=new T.Color(0x91ddff)
+ const pos=player.position,focus=pos.clone(),keys=new Set(),joy={x:0,z:0},stick=document.querySelector('#stick'),use=document.querySelector('#use')
+ let home=true,wide=false,night=false,rain=false,active=0,area=0,state,yaw=0,pitch=.42,dist=7,velocity=0,height=0,sea=false,near,goal,travel,drag,stickId,last=0,step=0
+ const busy=()=>home||document.querySelector('dialog[open]'),clamp=(x,a,b)=>Math.max(a,Math.min(x,b))
+ const drops=Array.from({length:65},()=>B(scene,0xb3faff,0,0,0,.025,.53,.025))
+ const raft=group(scene),shadow=C(scene,0x438c58,0,0,0,.6,.026),pack=B(player,blue,0,.92,-.39,.63,.69,.27)
+ B(player,gold,0,.94,-.54,.4,.13,.07);B(player,blue,0,1.73,.41,.87,.11,.45)
+ for(let u of [-1,1]){B(raft,coral,u*.69,.08,0,.28,.37,2.3);B(raft,cream,u*.69,.18,.12,.31,.22,.76)}
+ B(raft,blue,0,0,0,1.32,.25,2.24);B(raft,gold,0,.14,0,1.06,.13,2.03)
+ const markers=[],radars=[],helpers=[],rings=[],blocks=[],waypoints=[[-2.16,4.31],[2.16,4.31],[4.7,-2.6],[-4.35,-3.68],[-6,.35]]
+ function sign(g,s){
+ let cv=document.createElement('canvas');cv.width=cv.height=128;let c=cv.getContext('2d');c.fillStyle='#0e3554';c.beginPath();c.arc(64,64,57,0,7);c.fill();c.lineWidth=7;c.strokeStyle='#fff9ce';c.stroke();c.fillStyle='white';c.font='bold 68px sans-serif';c.textAlign='center';c.fillText(s,64,88)
+ let tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace
+ let m=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true}));m.scale.set(1,1,1);m.position.y=1;g.add(m)}
+ function obstacle(g,radius){let v=g.getWorldPosition(new T.Vector3());blocks.push({g,x:v.x,z:v.z,radius})}
+ for(let i=0;i<10;i++){
+ let g=places[i];obstacle(towers[i],2.71)
+ let keeper=group(g,-2.7,.12,1.2);helpers.push(keeper);C(keeper,colors[i],0,.72,0,.44,1.2,.65);S(keeper,brown,0,1.63,0,.47);C(keeper,gold,0,1.98,0,.66,.13);C(keeper,gold,0,2.1,0,.41,.3)
+ for(let d of [-1,1]){S(keeper,blue,d*.16,1.65,.435,.055);B(keeper,blue,d*.21,.19,0,.24,.38,.36)}
+ keeper.userData.hit=['keeper',i];targets.push(keeper)
+ let dock=group(g,0,0,3.08);radars.push(dock);C(dock,blue,0,.15,0,1,.26);C(dock,mint,0,.31,0,.87,.09)
+ let rotor=group(dock,0,2.6,0);C(rotor,cream,0,-.94,0,.18,2.36,.68);S(rotor,gold,0,0,0,.28)
+ for(let j=0;j<3;j++){let arm=group(rotor);arm.rotation.y=j*2.094;B(arm,colors[i],0,-.25,.74,.34,.15,1.15)}
+ dock.userData.hit=['dock',i];targets.push(dock)
+ markers.push(field[i][0].map((s,j)=>{
+ let [x,z]=waypoints[j],m=group(g,x,1,z);S(m,({O:coral,H:cream,C:blue,N:0x5978f4,S:gold})[s]||mint,0,0,0,.46)
+ let ring=shape(m,new T.TorusGeometry(.58,.04,6,20),gold,0,0,0,1);ring.rotation.x=1.57;sign(m,s)
+ m.userData.hit=['atom',i,j];targets.push(m);return m}))
+ for(let j=0;j<3;j++){
+ let m=group(g,(j-1)*2.65,1.84,-6);shape(m,new T.TorusGeometry(1.03,.092,6,26),gold,0,0,0,1);m.rotation.y=Math.PI/2;rings.push(m)}
+ }
+ for(let g of city)obstacle(g,1.18)
+ for(let g of trees)obstacle(g,.49)
+ function resize(){
+ let a=innerWidth/innerHeight,k=wide?47:10;k=Math.max(k,(wide?46:7)/a);Object.assign(over,{left:-k*a,right:k*a,top:k,bottom:-k});over.updateProjectionMatrix()
+ cam.aspect=a;cam.fov=a<.8?69:58;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight,false)}
+ addEventListener('resize',resize);resize()
+ function reset(){keys.clear();joy.x=joy.z=0;stickId=null;drag=null;stick.firstChild.style.transform='';travel=null}
+ addEventListener('blur',reset);document.addEventListener('visibilitychange',reset)
+ const leaveMap=()=>{if(wide){wide=false;resize()}}
+ function jump(){if(busy())return;leaveMap();if(height<=0&&!sea)velocity=7.5}
+ function face(){leaveMap();if(goal){yaw=Math.atan2(pos.x-goal.x,pos.z-goal.z);pitch=.38;dist=7}}
+ document.querySelector("#compass").onclick=face
+ function interact(){if(busy())return;leaveMap();if(near){reset();onHit(...near)}else face()}
+ document.querySelector('#jump').onclick=jump;use.onclick=interact
+ document.querySelector('#view').onclick=()=>{if(wide)leaveMap();else{pitch=dist>8?.39:.78;dist=dist>8?7:11}}
+ addEventListener('keydown',e=>{if(busy())return
+ if(['Space','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()
+ if(!e.repeat&&e.code==='Space')jump();if(!e.repeat&&e.code==='KeyE')interact();keys.add(e.code)})
+ addEventListener('keyup',e=>keys.delete(e.code))
+ function tilt(e){if(e.pointerId!==stickId)return;let rect=stick.getBoundingClientRect(),x=e.clientX-rect.x-rect.width/2,z=e.clientY-rect.y-rect.height/2,k=Math.max(1,Math.hypot(x,z)/(rect.width*.33))
+ joy.x=x/k/(rect.width*.33);joy.z=z/k/(rect.width*.33);stick.firstChild.style.transform='translate('+x/k+'px,'+z/k+'px)'}
+ stick.onpointerdown=e=>{leaveMap();stickId=e.pointerId;stick.setPointerCapture(stickId);tilt(e)}
+ stick.onpointermove=tilt;stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{if(stickId===e.pointerId){joy.x=joy.z=0;stick.firstChild.style.transform='';stickId=null}}
+ let ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0)
+ canvas.onpointerdown=e=>{if(busy())return;canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,turn:false}}
+ canvas.onpointermove=e=>{if(drag?.id!==e.pointerId||wide)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y
+ if(!drag.turn&&Math.hypot(dx,dy)<5)return;drag.turn=true;yaw-=dx*.009;pitch=clamp(pitch+dy*.006,.1,1.12);drag.x=e.clientX;drag.y=e.clientY}
+ canvas.onwheel=e=>{if(!home)dist=clamp(dist+e.deltaY*.007,4,12)}
+ canvas.onpointerup=e=>{if(!drag||drag.id!==e.pointerId||busy())return;let tap=!drag.turn;drag=null;if(wide){leaveMap();return}if(!tap)return
+ ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam)
+ for(let h of ray.intersectObjects(targets,true)){let g=h.object;while(g&&!g.userData.hit)g=g.parent;if(!g?.visible)continue
+ let a=g.userData.hit,v=g.getWorldPosition(new T.Vector3());if(distance(v)<(a[0]==='site'?3.65:2.05)){reset();onHit(...a);return}travel=v;return}
+ let v=ray.ray.intersectPlane(plane,new T.Vector3());if(v&&v.length()<49)travel=v}
+ function distance(v){return Math.hypot(pos.x-v.x,pos.z-v.z)}
+ function move(dx,dz){pos.x+=dx;pos.z+=dz
+ for(let b of blocks){if(!b.g.visible)continue;let x=pos.x-b.x,z=pos.z-b.z,d=Math.hypot(x,z);if(d<b.radius&&d>.0001){pos.x+=x*(b.radius/d-1);pos.z+=z*(b.radius/d-1)}}
+ let d=Math.hypot(pos.x,pos.z);if(d>49){pos.x*=49/d;pos.z*=49/d}}
+ function fieldStep(t){
+ let d=Infinity,i=10;places.forEach((g,j)=>{let x=distance(g.position);if(x<d){i=j;d=x}})
+ let radius=Math.hypot(pos.x,pos.z),bridge=radius<25&&Math.abs(Math.sin(Math.atan2(pos.x,pos.z)-Math.round(Math.atan2(pos.x,pos.z)*5/Math.PI)*Math.PI/5)*radius)<1.72
+ sea=radius>9.6&&d>9.55&&!bridge
+ let here=d<9.8?i:radius<9.7?10:-1
+ if(area!==here){area=here;onHit('arrive',area)}
+ near=null;let best=Infinity,label='Face goal',objective='',target=null
+ function check(g,info,text,limit=2){if(!g.visible)return;let delta=distance(g.getWorldPosition(new T.Vector3()));if(delta<limit&&delta<best){near=info;label=text;best=delta}}
+ if(area>=0&&area<10&&area<=active){
+ let bag=state.samples[i]||[],done=state.power.includes(i),next=markers[i].find(g=>g.visible)
+ target=done?helpers[i]:next||radars[i]
+ objective=done?'Station powered • Talk to the keeper':next?'Find '+field[i][0][markers[i].indexOf(next)]+' • '+bag.length+'/'+markers[i].length+' atoms for '+field[i][1]:'Deliver '+field[i][1]+' to the pad'
+ check(towers[i],['site',i],'Enter lab',3.55);check(helpers[i],['keeper',i],'Talk')
+ check(chests[i],['chest',i],'Open chest');check(ore[i],['ore',i],'Mine')
+ if(!next)check(radars[i],['dock',i],done?'Use lab':'Activate')
+ markers[i].forEach((m,j)=>check(m,['atom',i,j],'Collect '+field[i][0][j],1.92))
+ if(height>.64&&!home)for(let j=i*3;j<i*3+3;j++){let g=rings[j];if(g.visible&&distance(g.getWorldPosition(new T.Vector3()))<.96)onHit('ring',i,j)}
+ }else{target=places[active];objective=area>=0&&area<10?'Locked • Finish level '+area*20:sea?'Skiff • Sail to the beacon':'Return to the island beacon'}
+ goal=target.getWorldPosition(new T.Vector3());pin.position.copy(goal);pin.position.y=(target===places[active]?7:2.96)+Math.sin(t*3)*.21;pin.rotation.y=t
+ let arrow=document.querySelector('#dir');arrow.style.transform='rotate('+(yaw-Math.atan2(pos.x-goal.x,pos.z-goal.z))+'rad)'
+ document.querySelector('#task').textContent=wide?'Tap the map to return':objective+' · '+Math.round(distance(goal))+' m'
+ use.textContent=wide?'Return':label;use.classList.toggle('ready',!!near)
+ }
+ let burstTime=-1,burstAt=new T.Vector3()
+ const sparks=Array.from({length:20},(_,i)=>O(scene,[gold,cream,mint][i%3],0,0,0,.11))
+ const surfaces=[...towers,...trees,...city],hidden=new Set()
+ function draw(ms){
+ requestAnimationFrame(draw);if(ms-last<16||document.hidden)return
+ let dt=Math.min(.08,(ms-last)/1000),t=ms/1000;last=ms
+ if(document.querySelector('dialog[open]')){reset();return}
+ sparks.forEach((g,i)=>{let u=(t-burstTime)*1.45;g.visible=u>=0&&u<1
+ if(g.visible){g.position.copy(burstAt);g.position.x+=Math.cos(i*2.4)*u*2;g.position.z+=Math.sin(i*2.4)*u*2;g.position.y+=.6+u*(5+i%3)-5*u*u;g.scale.setScalar(.15*(1-u))}})
+ for(let o of hidden)o.visible=true;hidden.clear()
  mills.forEach(g=>g.rotation.z=t)
  steam.forEach((g,i)=>{let f=(t*.6+i*.23)%1;g.position.y=5+f*2.1;g.position.z=-.68-f;g.scale.setScalar(.1+.32*Math.sin(f*Math.PI))})
- ore.forEach((g,i)=>{g.rotation.y=t;g.position.y=.8+Math.sin(t*2+i)*.16})
- let delta=aim.clone().sub(player.position),moving=delta.length()>.07
- if(moving){let x=player.position.x,z=player.position.z,sea=Math.hypot(x,z)>9.8&&places.every(g=>Math.hypot(x-g.position.x,z-g.position.z)>7.1)
- player.position.y=sea?.42+Math.sin(t*5)*.12:.1
- player.rotation.y=Math.atan2(delta.x,delta.z);player.position.addScaledVector(delta,Math.min(1,dt*7/delta.length()))}else player.rotation.y=.42
- legs.forEach((l,i)=>l.rotation.x=moving?Math.sin(t*14+i*3.14)*.65:0)
- bot.position.copy(player.position).add(new T.Vector3(1.13,1.36+Math.sin(t*3)*.16,0));bot.rotation.y=.45
- pin.position.copy(places[active].position);pin.position.y=6.57+Math.sin(t*3)*.28;pin.rotation.y=t
+ for(let g of ore){g.rotation.y=t;g.position.y=.8+Math.sin(t*2)*.16}
+ markers.forEach((ms,i)=>{ms.forEach((g,j)=>g.position.y=1+Math.sin(t*3+j)*.12);radars[i].children[2].rotation.y=t;helpers[i].rotation.y=Math.atan2(pos.x-places[i].position.x+2.7,pos.z-places[i].position.z-1.2)})
+ let moving=false
+ if(!home){
+ const down=(...codes)=>codes.some(k=>keys.has(k))?1:0
+ yaw+=dt*2*(down('KeyQ')-down('KeyR'))
+ let x=joy.x+down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),z=joy.z+down('KeyS','ArrowDown')-down('KeyW','ArrowUp')
+ let len=Math.hypot(x,z),dx=0,dz=0,speed=sea?10:down('ShiftLeft','ShiftRight')?8:5.6
+ if(len>.09){leaveMap();travel=null;let k=Math.max(1,len);dx=(x*Math.cos(yaw)+z*Math.sin(yaw))/k;dz=(z*Math.cos(yaw)-x*Math.sin(yaw))/k}
+ else if(travel){let d=distance(travel);if(d<.15)travel=null;else{dx=(travel.x-pos.x)/d;dz=(travel.z-pos.z)/d;speed=Math.min(speed,d/dt)}}
+ if(dx||dz){let before=pos.clone();move(dx*speed*dt,dz*speed*dt);moving=distance(before)>.001;if(!moving)travel=null
+ let diff=Math.atan2(dx,dz)-player.rotation.y;player.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*Math.min(1,dt*17)}
+ velocity-=18*dt;height=Math.max(0,height+velocity*dt);if(!height)velocity=0
+ fieldStep(t)
+ }
+ let base=sea?-.63+Math.sin(t*3)*.08:.12
+ raft.visible=sea;raft.position.set(pos.x,base-.17,pos.z);raft.rotation.y=player.rotation.y
+ shadow.visible=!sea;shadow.position.set(pos.x,.125,pos.z)
+ pos.y=base+height+(moving&&!sea?.055*Math.abs(Math.sin(step)):0)
+ if(moving)step+=dt*12
+ legs.forEach((l,i)=>{l.rotation.x=height>0?(i?.83:-.68):moving&&!sea?Math.sin(step+i*Math.PI)*.66:0;arms[i].rotation.x=-l.rotation.x;arms[i].rotation.z=height?(i?1:-1):0})
+ bot.position.lerp(new T.Vector3(pos.x+1.09*Math.cos(yaw),pos.y+1.44+Math.sin(t*3)*.13,pos.z-1.09*Math.sin(yaw)),Math.min(1,dt*7));bot.rotation.y=yaw
  waves.forEach((w,i)=>w.scale.x=1+.54*Math.sin(t*2+i))
  cars.forEach((g,i)=>{let a=t*.48+i*1.57;g.position.set(Math.sin(a)*6,0,Math.cos(a)*6);g.rotation.y=a})
  clouds.forEach(g=>{g.position.x+=dt*.58;if(g.position.x>37)g.position.x=-37})
- focus.lerp(wide?new T.Vector3():home?new T.Vector3(innerWidth>760?-4:0,0,20):player.position,.13)
- cam.position.copy(focus).add(new T.Vector3(13,23,28));cam.lookAt(focus)
+ if(home||wide){scene.fog=null;focus.set(home&&innerWidth>760?-4:0,0,home?34:0);over.position.copy(focus).add(wide?new T.Vector3(0,70,1):new T.Vector3(13,23,28));over.lookAt(focus)}
+ else{
+ scene.fog=fog;focus.set(pos.x,base+1.38+height*.42,pos.z)
+ let horizontal=dist*Math.cos(pitch)
+ cam.position.set(pos.x+Math.sin(yaw)*horizontal,focus.y+dist*Math.sin(pitch),pos.z+Math.cos(yaw)*horizontal);cam.lookAt(focus)
+ for(let g of surfaces){if(!g.visible)continue;let v=g.getWorldPosition(new T.Vector3()),x=v.x-pos.x,z=v.z-pos.z,along=x*Math.sin(yaw)+z*Math.cos(yaw),side=Math.abs(x*Math.cos(yaw)-z*Math.sin(yaw)),big=towers.includes(g)
+ if(along>.16&&along<horizontal+1&&side<(big?2.55:1.1)&&along*Math.tan(pitch)<(big?7:2.7)){g.visible=false;hidden.add(g)}}
+ }
  let dark=night||(!home&&t%180>145);sky.intensity=dark?.68:1.85;sun.intensity=dark?.45:rain?1.24:2.24
+ scene.background.set(dark?0x23325b:rain?0x8faabb:0x91ddff);fog.color.copy(scene.background)
  drops.forEach((d,i)=>{d.visible=rain;if(rain)d.position.set(focus.x+Math.sin(i*37)*12,12-(t*10+i*.74)%13,focus.z+Math.cos(i*16)*12)})
- r.render(scene,cam)}
+ r.render(scene,home||wide?over:cam)}
  requestAnimationFrame(draw)
- return {update(p,menu=false){home=menu;active=Math.min(9,Math.floor(p.level/20));wide=false;size()
+ return {burst(){burstTime=last/1000;burstAt.copy(pos)},update(p,menu=false){state=p;home=menu;active=Math.min(9,Math.floor(p.level/20));wide=false;resize()
  ;[coat,head,cap,bot.children[0]].forEach((m,i)=>m.material=paint(p.look[i]))
- ore.forEach((g,i)=>g.visible=!p.ore.includes(i));chests.forEach((g,i)=>g.visible=!p.treasure.includes(i));parks.forEach((g,i)=>g.visible=p.level>=20*i+7)
+ markers.forEach((ms,i)=>{ms.forEach((g,j)=>g.visible=i<=active&&!(p.samples[i]||[]).includes(j));radars[i].children[2].visible=p.power.includes(i)})
+ rings.forEach((g,j)=>g.visible=Math.floor(j/3)<=active&&!p.hoops.includes(j))
+ ore.forEach((g,i)=>g.visible=!p.ore.includes(i));chests.forEach((g,i)=>g.visible=!p.treasure.includes(i));parks.forEach((g,i)=>g.visible=p.level>=20*i+7||p.power.includes(i))
  towers.forEach((g,i)=>g.scale.y=(i>active?.4:1)+(p.up[i]||0)*.18);city.forEach((g,i)=>{g.visible=p.level>=i*12;g.scale.y=1+p.level/120})
- },go(i){let v=i===10?new T.Vector3():places[i].position;aim.set(v.x,.1,v.z+3.91);player.position.copy(aim);wide=false;size()},map(){wide=!wide;size()},weather(){if(rain){rain=false;night=true}else if(night)night=false;else rain=true;return rain?'Rain':night?'Night':'Automatic'},move(x,z){aim.copy(player.position);aim.x+=x;aim.z+=z;if(aim.length()>32)aim.copy(player.position)}}
+ if(!home&&document.querySelector('#ui.playing')&&!height)fieldStep(last/1000);if(home){reset();pos.set(0,.12,39);sea=false;height=velocity=yaw=0;player.rotation.y=.45}
+ },go(i){reset();let v=i===10?new T.Vector3():places[i].position;pos.set(v.x,.12,v.z+(i===10?7.9:6.7));area=i;player.rotation.y=Math.PI;height=velocity=yaw=0;pitch=.39;dist=7;wide=false;resize()},
+ map(){reset();wide=!wide;resize()},weather(){if(rain){rain=false;night=true}else if(night)night=false;else rain=true;return rain?'Rain':night?'Night':'Automatic'}}
 }

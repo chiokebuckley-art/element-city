@@ -3,7 +3,19 @@ import {elements as E} from './elements.js'
 import {experiment} from './lab.js'
 const $=s=>document.querySelector(s),ui=$('#ui'),sheet=$('#sheet'),ls=localStorage,registry='element-city.profiles',key=id=>'rise.v1.'+id,read=(k,d)=>{try{return JSON.parse(ls[k])??d}catch{return d}},esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let reg=read(registry,{version:1,profiles:[],lastProfileId:null}),user,p,world,menu=true,loc=0,timer,failed=false
-const fresh=()=>({level:0,coins:0,xp:0,stars:{},treasure:[],ore:[],up:{},log:{},time:0,experiments:0,days:[],look:['#ff643d','#c7814c','#254573','#fff2cd']})
+const field=[
+ [['H','H','O'],'H₂O','Water has two hydrogen atoms for each oxygen atom.'],
+ [['Si','O','O'],'SiO₂','Quartz has two oxygen atoms per silicon atom in a repeating network.'],
+ [['O','O'],'O₂','A molecule of oxygen gas has two oxygen atoms.'],
+ [['He'],'He','Helium gas consists of single atoms.'],
+ [['C','O','O'],'CO₂','Carbon dioxide has two oxygen atoms bonded to carbon.'],
+ [['Fe','Fe','O','O','O'],'Fe₂O₃','Iron(III) oxide has two iron atoms for every three oxygen atoms.'],
+ [['Cu'],'Cu','Copper is an element. Its symbol comes from cuprum.'],
+ [['N','H','H','H'],'NH₃','Ammonia has three hydrogen atoms bonded to nitrogen.'],
+ [['Si'],'Si','Silicon is used in many computer chips.'],
+ [['C','H','H','H','H'],'CH₄','Methane has four hydrogen atoms around one carbon.']
+]
+const fresh=()=>({samples:{},hoops:[],power:[],level:0,coins:0,xp:0,stars:{},treasure:[],ore:[],up:{},log:{},time:0,experiments:0,days:[],look:['#ff643d','#c7814c','#254573','#fff2cd']})
 function load(u){user=u;p={...fresh(),...read(key(u?.id),{})}
  if(u){let city=read('element-city.save.'+u.id,{});for(let s of city.discoveredElements||[])if(E.some(e=>e[1]===s))p.stars[s]??=0;save()}}
 function save(){if(!user||failed)return;try{ls[key(user.id)]=JSON.stringify(p)}catch{failed=true;alert('Storage full. Progress cannot be saved.')}}
@@ -27,10 +39,22 @@ function enter(fn){if(!user)return profiles(fn);fn()}
 function builder(){location.href='./builder.html'}
 function profiles(next){panel('On this device','Who’s playing?',rows(reg.profiles.map(u=>btn('◉ '+esc(u.name)+' <small>'+read(key(u.id),fresh()).level+'/200</small>',()=>choose(u,next),'left')).join(''))+'<input class="wide" id="nickname" maxlength="32" placeholder="New scientist’s nickname" aria-label="Nickname">'+rows(btn('Create player',()=>{let name=$('#nickname').value.trim();if(!name)return $('#nickname').focus();let u={id:'p-'+crypto.randomUUID().slice(0,8),name,createdAt:Date.now()};reg.profiles.push(u);choose(u,next)},'primary'))+'<small>Progress stays in this browser</small>')}
 function choose(u,next){reg.lastProfileId=u.id;ls[registry]=JSON.stringify(reg);load(u);home();next()}
-function adventure(i=zone()){close();menu=false;loc=i;world?.update(p);world?.go(i);hud();if(!p.taught&&p.level===0){p.taught=true;save();panel('Your companion • Pip','Welcome, '+name()+'!',note('Our island needs a scientist. Tap the ground to walk or use the arrow keys. Collect glowing crystals, find the gold chest and tap the station to meet its keeper.')+'<p>Start with matter. At level 7 you’ll fix the pond. Every 10th level has a guardian challenge.</p>'+rows(btn('Start level 1',()=>quest(0),'primary')+btn('Explore first',close)+btn('🔊 Read aloud',speak)))}}
-function hud(){if(menu)return;ui.className='';let l=p.level
- ui.innerHTML='<header>'+btn('⌂ '+name(),home)+'<div class="pill">⭐ '+p.xp+' &nbsp; 🪙 '+p.coins+'</div>'+btn('☀',()=>toast(world?.weather()||'Map mode'))+'</header><div style="align-self:flex-start">'+btn('⌖ '+(districts[loc]||era()),map,'dark')+'</div><div style="flex:1"></div><div class="mission">'+btn(l===200?'🏆 Civilization complete':'<small>'+(l%10===9?'GUARDIAN • ':'')+'LEVEL '+(l+1)+' / 200</small>'+lessons[l>>1][0]+' &nbsp; ›',()=>l===200?journal():quest(l),'primary')+'</div><nav>'+[['🗺','Map',map],['⚗','Lab',lab],['⚛','Cards',cards],['📖','Journal',journal],['🏗','Build',build],['🎒','Gear',gear]].map(([a,b,f])=>btn('<i>'+a+'</i>'+b,f,'dark')).join('')+'</nav>'}
-function hit(type,i){if(i>zone())return toast('Unlock at level '+(i*20+1));loc=i;hud()
+function adventure(i=zone()){close();menu=false;loc=i;world?.update(p);world?.go(i);hud();if(!p.taught&&p.level===0){p.taught=true;save();panel('Your companion • Pip','Welcome, '+name()+'!',note('Drag the left stick to walk. Swipe the scenery to look around. Follow the arrow and press Collect beside each floating atom.')+'<p>Find two H atoms and one O. Bring them to the glowing pad to switch on the fountain.</p>'+rows(btn('Start exploring',close,'primary')+btn('Start level 1',()=>quest(0))+btn('🔊 Read aloud',speak)))}}
+function controls(){
+ panel('Field guide','How to play',note('Walk with the stick or WASD. Drag the scenery to turn and tilt the camera. Tap View to pull back. Tap the ground to walk there.')+note('The arrow points to your next atom. Tap the compass to turn toward it. Move close and press Collect. Take the complete set to the cyan pad and press Activate.')+note('Jump through gold hoops behind the tower for coins. Mine blue crystals, open chests and talk to keepers. Walk into the sea to pilot a skiff.')+'<p>Keyboard • E to interact, Space to jump, Shift to run, Q and R to turn.</p>'+rows(btn('Back to the island',close,'primary')+btn('Read aloud',speak)))}
+function hud(){if(menu)return;ui.className=world?'playing':'basic';let l=p.level
+ ui.innerHTML='<header>'+btn('⌂ '+name(),home)+'<div class="pill" id="score">⭐ '+p.xp+' &nbsp; 🪙 '+p.coins+'</div>'+btn('☀',()=>toast(world?.weather()||'Map mode'))+btn('?',controls)+'</header><div class="mission">'+btn(l===200?'🏆 Civilization complete':'<small>'+(l%10===9?'GUARDIAN ':'LEVEL ')+(l+1)+'</small>'+lessons[l>>1][0]+' ›',()=>l===200?journal():quest(l),'primary')+'</div><div style="flex:1"></div><nav>'+[['🗺','Map',map],['⚗','Lab',lab],['⚛','Cards',cards],['📖','Journal',journal],['🏗','Build',build],['🎒','Gear',gear]].map(([a,b,f])=>btn('<i>'+a+'</i>'+b,f,'dark')).join('')+'</nav>'}
+function hit(type,i,j){
+ if(type==='arrive'){if(i>=0){loc=i;toast(districts[i]||era())}return}
+ if(i>zone())return toast('Unlock at level '+(i*20+1));loc=i
+ function grant(msg,xp,coins){p.coins+=coins;p.xp+=xp;save();world.burst();world.update(p);hud();toast(msg);navigator.vibrate?.(24)}
+ let [list,formula,info]=field[i],bag=p.samples[i]??=[]
+ if(type==='atom'){if(bag.includes(j))return;bag.push(j);let symbol=list[j];p.stars[symbol]??=0;return grant(symbol+' collected  •  +10 XP',10,5)}
+ if(type==='dock'){if(p.power.includes(i))return lab();if(bag.length<list.length)return toast('Find '+list.filter((_,k)=>!bag.includes(k)).join(' + ')+' first')
+ p.power.push(i);grant('Fountain online!  +150 coins',100,150);return panel('Station online • '+districts[i],formula+' model complete',note(info)+'<p>You earned 100 XP and 150 coins. Look behind the tower for three jump rings.</p>'+rows(btn('Keep exploring',close,'primary')+btn('Read aloud',speak)))}
+ if(type==='ring'){if(!p.hoops.includes(j)){p.hoops.push(j);grant('Hoop '+(p.hoops.length)+' • +25 coins',10,25)}return}
+ if(type==='keeper')return panel(districts[i],['Fern','Jade','Brook','Nova','Basil','Ash','Ray','Ivy','Chip','Luna'][i]+' • Island keeper',note(p.power.includes(i)?'Our fountain is running! Jump through the rings behind the tower. You’ve cleared '+p.hoops.filter(x=>Math.floor(x/3)===i).length+' of 3.':'Build a model of '+formula+'. Find '+list.join(' + ')+'. Bring them to the cyan pad beside me.')+rows(btn('Explore',close,'primary')+btn('Read aloud',speak)+btn('Island lessons',()=>levels(i))))
+ hud()
  if(type==='ore'){if(p.ore.includes(i))return;p.ore.push(i);let e=E[[5,13,7,1,16,25,28,6,31,21][i]];p.stars[e[1]]??=0;p.coins+=30;save();world?.update(p);hud();return panel('Sample collected • +30 coins',e[2],note(['Carbon forms the framework of plant sugars.','Quartz contains silicon and oxygen.','Oxygen is part of every water molecule.','Helium has two protons.','Chloride ions contain chlorine nuclei.','Iron is a key ingredient in steel.','Copper carries current in wires.','Plants need nitrogen to build proteins.','Germanium is a semiconductor.','Titanium alloys are used in spacecraft.'][i])+rows(btn('Inspect sample',()=>card(e),'primary')))}
  if(type==='chest'){if(p.treasure.includes(i))return;p.treasure.push(i);p.coins+=50;let e=discover();save();world?.update(p);hud();return panel('Hidden treasure','+50 coins',note(e?'New discovery • '+e[2]:'Your collection is complete!')+rows(btn('Open collection',cards)))}
  panel(districts[i],sites[i],note('Keeper '+['Fern','Jade','Brook','Nova','Basil','Ash','Ray','Ivy','Chip','Luna'][i]+' • '+lessons[i*10][1])+rows(btn('Explore levels',()=>levels(i),'primary')+btn('Visit laboratory',lab)+btn('Construction',build)))}
@@ -57,7 +81,7 @@ function today(){return new Date().toLocaleDateString('sv-SE')}
 function daily(){let d=today();if(p.days.includes(d))return journal();let r=lessons[Number(d.replaceAll('-',''))%Math.min(100,1+(p.level>>1))]
  panel('Daily challenge',r[0],note(r[1])+answers(r[0],...r.slice(5),r[1],()=>{p.days.push(d);p.coins+=60;save();hud();journal()},daily))}
 function journal(){let trophies=[p.level&&'First steps',p.level>=7&&'Pond hero',p.experiments&&'Researcher',count()>=118&&'Collector',p.treasure.length===10&&'Treasure hunter',p.level===200&&'Space pioneer'].filter(Boolean)
- panel('Field notes • '+era(),'Science journal',note('🏆 '+(trophies.join(' · ')||'Finish a level to earn a badge')+'<p>'+Math.floor(p.level/10)+' guardians • '+p.treasure.length+' chests • '+p.ore.length+' samples • '+p.experiments+' lab runs</p>')+rows((p.days.includes(today())?'<strong>✓ Daily challenge complete</strong>':btn('Daily challenge • +60 coins',daily,'primary'))+btn('Review by island',map))+(p.last?note('Last experiment • '+esc(p.last)):'')+lessons.slice(0,Math.ceil(p.level/2)).reverse().map(r=>'<details>'+ '<summary>'+r[0]+'</summary>'+note(r[1])+'</details>').join(''))}
+ panel('Field notes • '+era(),'Science journal',note(p.power.length+' / 10 stations online • '+p.hoops.length+' / 30 hoops')+note('🏆 '+(trophies.join(' · ')||'Finish a level to earn a badge')+'<p>'+Math.floor(p.level/10)+' guardians • '+p.treasure.length+' chests • '+p.ore.length+' samples • '+p.experiments+' lab runs</p>')+rows((p.days.includes(today())?'<strong>✓ Daily challenge complete</strong>':btn('Daily challenge • +60 coins',daily,'primary'))+btn('Review by island',map))+(p.last?note('Last experiment • '+esc(p.last)):'')+lessons.slice(0,Math.ceil(p.level/2)).reverse().map(r=>'<details>'+ '<summary>'+r[0]+'</summary>'+note(r[1])+'</details>').join(''))}
 function cards(){panel('Element collection • '+count()+'/118','Periodic vault',note('⭐ '+Object.values(p.stars).reduce((a,b)=>a+b,0)+' / 590 · Earn cards through missions or identify an element here.')+'<input class="wide" id="search" placeholder="Find a name or symbol" aria-label="Search elements"><div class="cards" id="deck" style="margin-top:15px"></div>')
  function filter(){let q=$('#search').value.toLowerCase();$('#deck').innerHTML=E.filter(e=>e.slice(0,3).join(' ').toLowerCase().includes(q)).map(e=>btn('<small>'+e[0]+'</small>'+e[1]+'<small>'+(e[1] in p.stars?'★ '+p.stars[e[1]]:'—')+'</small>',()=>card(e),e[1] in p.stars?'found':'')).join('')}
  $('#search').oninput=filter;filter()}
@@ -98,7 +122,7 @@ async function pin(){let hash=ls['rise.pin']
  return note('<h3>'+esc(u.name)+'</h3><progress max="200" value="'+x.level+'"></progress>Level '+x.level+'/200 • '+(total?Math.round(100*hits/total)+'% accuracy':'No answers')+'<p>'+Object.keys(x.stars).length+' elements · '+x.experiments+' experiments · '+Math.floor(x.time/60)+' min</p><b>Review</b> '+(a.filter(([,v])=>v[0]<v[1]).sort(([,a],[,b])=>a[0]/a[1]-b[0]/b[1]).slice(0,5).map(([k,v])=>esc(k)+' ('+v.join('/')+')').join(', ')||'No misses recorded'))}).join('')||'Create a player to begin. Track each child in this browser.')
  },'primary')))}
 setInterval(()=>{if(user&&(!menu||$('#model'))&&!document.hidden&&!failed){p.time+=5;save()}},5000)
-addEventListener('keydown',e=>{if(menu||sheet.open)return;let d={ArrowUp:[-.8,-1.8],ArrowDown:[.8,1.8],ArrowLeft:[-1.8,.8],ArrowRight:[1.8,-.8]}[e.key];if(d)world?.move(...d)})
+
 home()
-import('./world.js').then(({start})=>{world=start($('#world'),hit);world.update(p,menu);if(!menu)world.go(loc)}).catch(e=>{console.warn(e);toast('3D unavailable • use Map to explore')})
+import('./world.js').then(({start})=>{world=start($('#world'),hit,field);world.update(p,menu);if(!menu){world.go(loc);hud()}}).catch(e=>{console.warn(e);toast('3D unavailable • use Map to explore')})
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
