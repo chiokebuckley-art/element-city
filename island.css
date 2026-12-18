@@ -73,3 +73,14 @@ progress{width:100%;accent-color:#009d8d}.demo{display:block;width:100%;backgrou
 #sheet .guide{padding:10px}
 #sheet .stack .primary{margin-bottom:3px}
 #sheet .instrument .row label{font-size:16px}
+#sheet .instrument{touch-action:manipulation}
+#sheet .instrument .other{color:#79f5d9}
+#sheet .instrument .dial{touch-action:manipulation}
+#sheet .instrument .dial input{width:100%;height:44px;accent-color:#51dcca}
+#sheet .instrument .pinTrial{background:#193c58;color:white;border:1px solid #579bbb;border-radius:12px;padding:10px 18px}
+#sheet .comparison{color:#caf1ff;font-size:15px;line-height:1.45}
+#sheet .instrument output{font-size:18px}
+#ui.tour{color:white;background:linear-gradient(#061a3799,transparent 23%,transparent 58%,#041838ea)}
+.tour section{margin:0 auto;width:min(100%,420px);text-align:center;text-shadow:0 2px 6px #123}
+.tour button{color:#153357}
+#sheet .instrument .pinTrial{min-height:44px}

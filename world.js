@@ -122,7 +122,6 @@ export function start(canvas,onHit,field){
    C(g,cream,0,.44,0,1,.88,.84);C(g,blue,0,.95,0,1.16,.2);C(g,mint,0,1.07,0,.92,.06)
  }
  const specimen=group(workshop,-3,1.85,1)
- B(specimen,gold,0,0,0,.75,.75,.75);B(specimen,coral,0,0,0,.17,.8,.8);S(specimen,mint,.23,0,.38,.1)
  const delivery=group(workshop,0,.96,-4.85)
  B(delivery,blue,0,0,0,11,.43,1.4)
  for(let j=0;j<12;j++)belt.push(B(delivery,j%3===0?gold:mint,0,.44,0,.57,.5,.61))
@@ -131,6 +130,117 @@ export function start(canvas,onHit,field){
    let rotor=group(delivery,side*4,1.55,-1.3);fans.push(rotor)
    C(rotor,blue,0,0,0,1,.2).rotation.x=1.57
    for(let j=0;j<4;j++){let blade=group(rotor);blade.rotation.z=j*Math.PI/2;B(blade,mint,0,.5,.16,.24,.81,.18)}
+ }
+ // Each district owns a room plan, demonstration machine and specimen.
+ const labs=[],stations=[
+  ['Canopy weather station',-4,1,3,-2],['Geode vault',-3,-2,4,1],
+  ['Filtration hall',-4,2,2,-2],['Orbital theatre',-2,0,4,-1],
+  ['Catalyst gallery',-4,-1,3,2],['Packing mill',-3,1,3,-2],
+  ['Turbine hall',-2,-2,4,2],['Helix conservatory',-4,2,4,-2],
+  ['Wafer cleanroom',-4,0,2,-1],['Lunar dock',-3,-1,4,1]]
+ function equip(i){
+  if(labs[i])return labs[i]
+  const root=group(workshop),c=colors[i],model=group(root,0,.12,-5.22),updates=[]
+  const add=fn=>updates.push(fn)
+  const post=(g,x,z,h,color)=>C(g,color,x,h/2,z,.13,h)
+  const many=(n,fn)=>{for(let j=0;j<n;j++)fn(j)}
+  const ring=(g,x,y,z,r,col)=>{
+    let m=new T.Mesh(new T.TorusGeometry(r,.06,7,40),paint(col));g.add(m);m.position.set(x,y,z);return m
+  }
+  const link=(g,p,q,c,r=.07)=>{
+    let a=new T.Vector3(...p),b=new T.Vector3(...q),v=b.clone().sub(a),m=C(g,c,...a.lerp(b,.5).toArray(),r,v.length())
+    m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize())
+  }
+  for(let side of [-1,1]){
+   B(root,c,side*6.74,1,0,.35,2,11)
+   many(5,j=>{B(root,cream,side*6.67,1.5,j*2.5-5,.45,3,.19);B(root,c,side*6.42,2.94,j*2.5-5,.17,.18,1.8)})
+  }
+  const [,ax,az,bx,bz]=stations[i]
+  for(const [x,z,color] of [[ax,az,gold],[bx,bz,mint]]){
+   let halo=ring(root,x,.11,z,1.43,color);halo.rotation.x=1.57
+   many(8,j=>B(root,color,x*(j/8),.103,z*j/8,.17,.025,.17))
+  }
+  const sample=group(specimen)
+  if(i===0){
+   for(let x of [-4.8,-3.3,3.3,4.8]){post(model,x,0,2,brown);many(3,j=>C(model,j===2?0x9cde52:0x419958,x,1.65+j*.75,0,1.15-j*.18,1.6,.1,7))}
+   post(model,0,0,3,cream);const anemo=group(model,0,3,0)
+   many(4,j=>{let arm=group(anemo);arm.rotation.y=j*1.57;B(arm,mint,.8,0,0,1.6,.1,.1);S(arm,gold,1.6,0,0,.26)})
+   add(t=>anemo.rotation.y=t*2)
+   C(sample,brown,0,0,0,.35,.5,1.4);O(sample,0x8edc42,0,.43,0,.43)
+  }else if(i===1){
+   many(24,j=>{let h=1+Math.sin(j*7)**2*3,x=(j%12-5.5)*.9
+    let g=group(model,x,0,j<12?-.58:.7);g.rotation.z=.23*Math.sin(j)
+    C(g,j%2?c:0x6647be,0,h/2,0,.46,h,1,6);C(g,j%2?0xedacff:mint,0,h+.36,0,.46,.72,0,6)})
+   let beam=B(model,mint,0,2,1.35,11,.08,.09);add(t=>beam.position.y=2+1.5*Math.sin(t))
+   C(sample,c,0,0,0,.44,.63,1,6);C(sample,0xe5cbff,0,.54,0,.44,.47,0,6)
+  }else if(i===2){
+   many(3,j=>{let x=(j-1)*3.6;C(model,cream,x,.2,0,1.18,.4)
+    let water=C(model,[brown,0x459abb,0x4ce2fc][j],x,1,0,1,1)
+    add(t=>{let h=1.4+.64*Math.sin(t*1.4-j);water.scale.y=h;water.position.y=.4+h/2})
+    for(let s of [-1,1])post(model,x+s,0,3.2,cream)
+    C(model,c,x,3.25,0,1.12,.34)
+    many(5,k=>{let b=S(model,mint,x+Math.cos(k*5)*.68,2,.5,.095);add(t=>b.position.y=3-((t*2+k*.42)%2.1))})})
+   B(model,cream,0,3.62,0,8,.25,.3)
+   S(sample,c,0,0,0,.47);C(sample,c,0,.44,0,.38,.58,0)
+  }else if(i===3){
+   let atom=group(model,0,2.35,0)
+   many(9,j=>O(atom,j%2?coral:gold,.47*Math.cos(j*4),.46*Math.sin(j*4),.32*Math.cos(j),.42))
+   many(3,j=>{let pivot=group(atom);pivot.rotation.z=j*Math.PI/3;pivot.rotation.x=.32;let orbit=group(pivot);orbit.rotation.x=1.16;ring(orbit,0,0,0,2.3,mint)
+    let electron=S(orbit,cream,0,0,0,.21);add(t=>electron.position.set(2.3*Math.cos(t*2+j),2.3*Math.sin(t*2+j),0))})
+   add(t=>atom.rotation.y=.28*Math.sin(t))
+   S(sample,coral,0,0,0,.29);ring(sample,0,0,0,.6,mint);S(sample,cream,.6,0,0,.13)
+  }else if(i===4){
+   B(model,cream,0,.52,0,10,.97,1.7)
+   many(5,j=>{let x=2*j-4,k=[coral,gold,c,0xb573fb,0x6faaff][j]
+    S(model,k,x,1.72,0,.78);C(model,cream,x,2.7,0,.27,1.1)
+    C(model,k,x,3.23,0,.4,.18)
+    many(3,n=>{let bubble=S(model,k,x,3,0,.11);add(t=>{bubble.position.y=3.4+(t+n*.5+j)%1.5;bubble.position.x=x+.2*Math.sin(3*t+n)})})})
+   S(sample,c,0,0,0,.43);C(sample,cream,0,.48,0,.17,.48)
+  }else if(i===5){
+   for(let x of [-5,5]){B(model,gold,x,2,0,.6,4,.65);many(5,j=>B(model,blue,x,j*.8,.35,.6,.23,.06))}
+   B(model,coral,0,4,0,11,.46,.55);let hoist=group(model)
+   post(hoist,0,0,1.36,blue);B(hoist,cream,0,0,0,1.65,.3,.6)
+   add(t=>hoist.position.set(3.9*Math.sin(t*.7),2.5+.17*Math.cos(t*3),.3))
+   B(sample,gold,0,0,0,.91,.82,.85);B(sample,coral,0,0,0,.14,.9,.9)
+  }else if(i===6){
+   many(3,j=>{let x=(j-1)*3.75;post(model,x,0,2.4,cream)
+    let rotor=group(model,x,2.4,.3);S(rotor,gold,0,0,0,.36)
+    many(3,k=>{let a=group(rotor);a.rotation.z=k*2*Math.PI/3;B(a,cream,0,.93,0,.29,1.53,.14);B(a,c,0,1.65,0,.29,.25,.18)})
+    add(t=>rotor.rotation.z=t*(1+j*.7))})
+   C(sample,gold,0,0,0,.38,.9);C(sample,cream,0,.5,0,.16,.18)
+  }else if(i===7){
+   let helix=group(model,0,2.35,0)
+   many(26,j=>{let x=(j-12.5)*.41,y=Math.sin(j*.52)*1.22,z=Math.cos(j*.52)*1.22
+    link(helix,[x,y,z],[x,-y,-z],j%2?gold:cream)
+    for(let s of [-1,1]){S(helix,s>0?coral:mint,x,s*y,s*z,.19)
+      if(j)link(helix,[x,s*y,s*z],[x-.41,s*1.22*Math.sin((j-1)*.52),s*1.22*Math.cos((j-1)*.52)],c,.11)}})
+   add(t=>helix.rotation.x=t*.6)
+   for(let s of [-1,1])O(sample,c,s*.22,.2,0,.3,.54,.17).rotation.z=-s*.7
+  }else if(i===8){
+   B(model,0x17685d,0,2,0,11,4,.4)
+   for(let s of [-1,1])many(7,j=>{B(model,gold,s*3.5,.48+j*.5,.24,3.5,.09,.1);B(model,cream,s*1.9,.48+j*.5,.32,.7,.2,.1)
+    let pulse=S(model,mint,0,.48+j*.5,.35,.11);add(t=>pulse.position.x=s*(2+(t*2+j)%3))})
+   B(model,blue,0,2,.35,3.5,3.5,.37);B(model,c,0,2,.57,2.7,2.7,.12)
+   B(sample,blue,0,0,0,1,.25,1);many(5,j=>B(sample,gold,j*.2-.4,0,0,.08,.11,1.37))
+  }else{
+   B(model,0x102044,0,2,0,12,4,.2)
+   many(36,j=>S(model,cream,5.6*Math.cos(11*j),2+1.8*Math.sin(j*7),.18,.04))
+   let planet=group(model,-2,2,.4);S(planet,0x408fea,0,0,0,1.53)
+   many(13,j=>O(planet,0x66c789,1.35*Math.cos(j*5),.57*Math.sin(j),1.35*Math.sin(j*5),.28,.35,.35))
+   add(t=>planet.rotation.y=t*.41)
+   let rocket=group(model,2,1.8,.6);C(rocket,cream,0,0,0,.52,2);C(rocket,coral,0,1.5,0,.52,1,0);S(rocket,blue,0,.38,.47,.21)
+   for(let s of [-1,1])C(rocket,gold,.56*s,-.62,0,.25,1.35,.32)
+   add(t=>rocket.position.y=1.78+.22*Math.sin(t*3))
+   S(sample,0xb3b9dd,0,0,0,.46);ring(sample,0,0,0,.67,gold).rotation.x=1.2
+  }
+  return labs[i]={root,sample,updates}
+ }
+ function configure(i){
+  const lab=equip(i),[,x,z,u,v]=stations[i]
+  labs.forEach(a=>{a.root.visible=a.sample.visible=a===lab})
+  delivery.visible=i===5
+  pickup.position.set(x,.15,z);desk.position.set(u,.15,v)
+  workshop.children[0].material=paint([0x265344,0x382765,0x125271,0x182b58,0x145552,0x584247,0x423959,0x215646,0x23345f,0x1a2443][i])
  }
  const citizens=Array.from({length:7},(_,i)=>{
    let g=group(scene);C(g,colors[i],0,.58,0,.31,.78,.74);S(g,i%2?brown:0xf2b879,0,1.19,0,.29);C(g,cream,0,1.42,0,.36,.15)
@@ -158,10 +268,11 @@ export function start(canvas,onHit,field){
    goal=dest.getWorldPosition(new T.Vector3());pin.position.copy(goal);pin.position.y=3+Math.sin(t*3)*.2
    near=distance(exit.getWorldPosition(new T.Vector3()))<1.5?['exit']:distance(goal)<2.15?[carrying?'deliver':'pickup']:null
    use.textContent=near?.[0]==='exit'?'Exit':near?(carrying?'Deliver':'Pick up'):carrying?'Rotate':'Face goal'
-   document.querySelector('#task').textContent=(carrying?'Deliver to right bench':'Pick up on left')+' · '+Math.round(distance(goal))+' m'
+   document.querySelector('#task').textContent=stations[indoor][0]+' · '+(carrying?'Deliver right':'Pick up left')+' · '+Math.round(distance(goal))+' m'
    document.querySelector('#dir').style.transform='rotate('+(yaw-Math.atan2(pos.x-goal.x,pos.z-goal.z))+'rad)'
    if(carrying)specimen.position.set(pos.x-140-Math.sin(yaw)*1.2,1.18+height,pos.z-Math.cos(yaw)*1.2)
-   else specimen.position.set(-3,1.86+.1*Math.sin(2*t),1)
+   else specimen.position.set(pickup.position.x,1.86+.1*Math.sin(2*t),pickup.position.z)
+   labs[indoor].updates.forEach(run=>run(t))
    specimen.rotation.y=carrying?turn:t
    belt.forEach((b,i)=>b.position.x=((i*.9+t*1.4)%10.8)-5.4)
    fans.forEach(f=>f.rotation.z=t*2)
@@ -204,7 +315,7 @@ export function start(canvas,onHit,field){
  function distance(v){return Math.hypot(pos.x-v.x,pos.z-v.z)}
  function move(dx,dz){pos.x+=dx;pos.z+=dz
  if(indoor>=0){
-  pos.x=clamp(pos.x,133.8,146.2);pos.z=clamp(pos.z,-3.7,6.1)
+  pos.x=clamp(pos.x,133.8,146.2);pos.z=clamp(pos.z,-3.25,6.1)
   for(let g of [pickup,desk]){let v=g.getWorldPosition(new T.Vector3()),d=distance(v);if(d<1.28&&d>0){pos.x=v.x+1.28*(pos.x-v.x)/d;pos.z=v.z+1.28*(pos.z-v.z)/d}}
   return
  }
@@ -276,7 +387,10 @@ export function start(canvas,onHit,field){
  player.visible=!firstPerson||wide||home;bot.visible=indoor<0&&!firstPerson
  cars.forEach((g,i)=>{let a=t*.48+i*1.57;g.position.set(Math.sin(a)*6,0,Math.cos(a)*6);g.rotation.y=a})
  clouds.forEach(g=>{g.position.x+=dt*.58;if(g.position.x>37)g.position.x=-37})
- if(home||wide){scene.fog=null;focus.set(home&&innerWidth>760?-4:0,0,home?34:0);over.position.copy(focus).add(wide?new T.Vector3(0,70,1):new T.Vector3(13,23,28));over.lookAt(focus)}
+ if(home&&indoor>=0){
+  roomStep(t);scene.fog=null
+  cam.position.set(140+1.4*Math.sin(t*.35),3.9,Math.min(6.4,2.8+2/cam.aspect));cam.lookAt(140,1.6,-3.2)
+ }else if(home||wide){scene.fog=null;focus.set(home&&innerWidth>760?-4:0,0,home?34:0);over.position.copy(focus).add(wide?new T.Vector3(0,70,1):new T.Vector3(13,23,28));over.lookAt(focus)}
  else{
  scene.fog=fog;focus.set(pos.x,base+1.38+height*.42,pos.z)
  let horizontal=dist*Math.cos(pitch)
@@ -291,9 +405,9 @@ export function start(canvas,onHit,field){
  let dark=night||(!home&&t%180>145);sky.intensity=dark?.68:1.85;sun.intensity=dark?.45:rain?1.24:2.24
  scene.background.set(dark?0x23325b:rain?0x8faabb:0x91ddff);fog.color.copy(scene.background)
  drops.forEach((d,i)=>{d.visible=rain&&indoor<0;if(rain)d.position.set(focus.x+Math.sin(i*37)*12,12-(t*10+i*.74)%13,focus.z+Math.cos(i*16)*12)})
- r.render(scene,home||wide?over:cam)}
+ r.render(scene,(home&&indoor<0)||wide?over:cam)}
  requestAnimationFrame(draw)
- return {burst(){burstTime=last/1000;burstAt.copy(pos)},update(p,menu=false){state=p;home=menu;
+ return {roomName:i=>stations[i][0],burst(){burstTime=last/1000;burstAt.copy(pos)},update(p,menu=false){state=p;home=menu;
  let heights=Object.values(p.civic?.builds||{})
  builds.forEach((g,i)=>{let h=heights[i]||0;if(!g.visible&&h)g.scale.y=.05;g.visible=!!h;g.userData.height=h})
  if(home){indoor=-1;workshop.visible=false;firstPerson=false;carrying=false}
@@ -307,7 +421,7 @@ export function start(canvas,onHit,field){
  },inside(i){
   reset();workshop.visible=true;indoor=i;sea=false;firstPerson=false;wide=false;carrying=false;near=null
   pos.set(140,.12,3.7);yaw=height=velocity=0;pitch=.45;dist=4.5
-  specimen.children[0].material=paint(colors[i]);roomStep(last/1000)
+  configure(i);roomStep(last/1000)
  },go(i){indoor=-1;workshop.visible=false;firstPerson=false;near=null;reset();let v=i===10?new T.Vector3():places[i].position;pos.set(v.x,.12,v.z+(i===10?7.9:6.7));area=i;player.rotation.y=Math.PI;height=velocity=yaw=0;pitch=.39;dist=7;wide=false;resize()},
  map(){if(indoor>=0)outside(indoor);reset();wide=!wide;resize()},weather(){if(rain){rain=false;night=true}else if(night)night=false;else rain=true;return rain?'Rain':night?'Night':'Automatic'}}
 }

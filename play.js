@@ -37,7 +37,7 @@ sheet.oncancel=()=>close()
 function speak(){if(!window.speechSynthesis)return alert('Read aloud is unavailable here.');speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(sheet.innerText))}
 const rows=body=>'<div class="stack">'+body+'</div>',pair=body=>'<div class="grid">'+body+'</div>',note=s=>'<div class="panel">'+s+'</div>',name=()=>esc(user?.name||'Choose player'),zone=()=>Math.min(9,Math.floor(p.level/20)),era=()=>eras[Math.min(7,Math.floor(p.level/25))],count=()=>Object.keys(p.stars).length
 function home(){for(let b of ui.querySelectorAll('[data-act]'))delete actions[b.dataset.act];close();menu=true;world?.update(p,true);ui.className='home'
- ui.innerHTML='<header><div class="brand">⚛ &nbsp; BUCKLEY LABS</div>'+btn('◉ '+name(),()=>profiles(home))+'</header><section class="hero"><div class="tag">The rise of civilization</div><h1>Element <br><span>City</span></h1><p>'+(p.level?era()+' · '+p.level+' of 200 levels complete':'Run experiments. Repair ten islands. Take your city into orbit.')+'</p>'+rows(btn('▶ &nbsp; '+(p.level?'Continue adventure':'Play adventure'),()=>enter(adventure),'primary'))+pair(btn('🏙 City & Build',()=>enter(dashboard))+btn('⚗ Free Lab',()=>enter(lab)))+'</section><footer>'+btn('▣ Parents',pin)+btn('⚓ Cargo trial',()=>quest(31,true))+'</footer>'}
+ ui.innerHTML='<header><div class="brand">⚛ &nbsp; BUCKLEY LABS</div>'+btn('◉ '+name(),()=>profiles(home))+'</header><section class="hero"><div class="tag">The rise of civilization</div><h1>Element <br><span>City</span></h1><p>'+(p.level?era()+' · '+p.level+' of 200 levels complete':'Run experiments. Repair ten islands. Take your city into orbit.')+'</p>'+rows(btn('▶ &nbsp; '+(p.level?'Continue adventure':'Play adventure'),()=>enter(adventure),'primary'))+pair(btn('🏙 City & Build',()=>enter(dashboard))+btn('⚗ Free Lab',()=>enter(lab)))+rows(btn('Explore 200 experiments',()=>gallery()))+'</section><footer>'+btn('▣ Parents',pin)+btn('⚓ Cargo trial',()=>quest(31,true))+'</footer>'}
 function enter(fn){if(!user)return profiles(fn);fn()}
 function builder(){location.href='./builder.html'}
 function profiles(next){panel('On this device','Who’s playing?',rows(reg.profiles.map(u=>btn('◉ '+esc(u.name)+' <small>'+read(key(u.id),fresh()).level+'/200</small>',()=>choose(u,next),'left')).join(''))+'<input class="wide" id="nickname" maxlength="32" placeholder="New scientist’s nickname" aria-label="Nickname">'+rows(btn('Create player',()=>{let name=$('#nickname').value.trim();if(!name)return $('#nickname').focus();let u={id:'p-'+crypto.randomUUID().slice(0,8),name,createdAt:Date.now()};reg.profiles.push(u);choose(u,next)},'primary'))+'<small>Progress stays in this browser</small>')}
@@ -57,7 +57,7 @@ function hit(type,i,j){
   if(!city().rooms)city().rooms={}
   let first=!city().rooms[i],sym=symbolAt(i*20)
   if(first){city().rooms[i]=1;city().stock[sym]=(city().stock[sym]||0)+1;p.stars[sym]??=0;save()}
-  return panel(sites[i],'Sample delivered',note((first?'+1 '+sym+' credit. ':'')+'The bench is ready.')+rows(btn('Start mission',()=>quest(Math.min(p.level,i*20+19)),'primary')+btn('Free Lab',lab)+btn('Exit workshop',()=>adventure(i))))
+  return panel(sites[i],'Sample delivered',note((first?'+1 '+sym+' credit. ':'')+'The bench is ready.')+rows(btn('Start mission',()=>quest(Math.min(p.level,i*20+19)),'primary')+btn('District experiments',()=>gallery(i))+btn('Exit workshop',()=>adventure(i))))
  }
 
  if(type==='arrive'){if(i>=0){if(i===10||i<=zone())loc=i;toast(districts[i]||era())}return}
@@ -72,10 +72,10 @@ function hit(type,i,j){
  hud()
  if(type==='ore'){if(p.ore.includes(i))return;p.ore.push(i);let e=E[[5,13,7,1,16,25,28,6,31,21][i]];p.stars[e[1]]??=0;city().stock[e[1]]=(city().stock[e[1]]||0)+1;p.coins+=30;save();world?.update(p);hud();return panel('Sample collected • +30 coins',e[2],note(['Carbon forms the framework of plant sugars.','Quartz contains silicon and oxygen.','Oxygen is part of every water molecule.','Helium has two protons.','Chloride ions contain chlorine nuclei.','Iron is a key ingredient in steel.','Copper carries current in wires.','Plants need nitrogen to build proteins.','Germanium is a semiconductor.','Titanium alloys are used in spacecraft.'][i])+rows(btn('Inspect sample',()=>card(e),'primary')))}
  if(type==='chest'){if(p.treasure.includes(i))return;p.treasure.push(i);p.coins+=50;let e=discover();save();world?.update(p);hud();return panel('Hidden treasure','+50 coins',note(e?'New discovery • '+e[2]:'Your collection is complete!')+rows(btn('Open collection',cards)))}
- panel(districts[i],sites[i],note('Keeper '+['Fern','Jade','Brook','Nova','Basil','Ash','Ray','Ivy','Chip','Luna'][i]+' • '+lessons[i*10][1])+rows(btn('Enter workshop',()=>interior(i),'primary')+btn('Explore levels',()=>levels(i))+btn('Visit laboratory',lab)+btn('Construction',build)))}
+ panel(districts[i],sites[i],note('Keeper '+['Fern','Jade','Brook','Nova','Basil','Ash','Ray','Ivy','Chip','Luna'][i]+' • '+lessons[i*10][1])+rows(btn(world?'Enter '+world.roomName(i):'District missions',()=>interior(i),'primary')+btn('Explore levels',()=>levels(i))+btn('Visit laboratory',lab)+btn('Construction',build)))}
 function map(){panel('Travel • '+era(),'Island atlas',pair(btn('Aerial view',()=>{close();world?.map()})+btn('Central city',()=>adventure(10)))+rows(districts.map((d,i)=>btn((i>zone()?'🔒 ':'')+d+'<small>'+(20*i+1)+'–'+(20*i+20)+'</small>',()=>levels(i),'left')).join('')))}
 function levels(i){if(i>zone())return panel('Locked',districts[i],note('Complete level '+20*i+' to open this island.')+rows(btn('Back to atlas',map)))
- panel('Island '+(i+1),districts[i],pair(btn('Travel here',()=>adventure(i),'primary')+btn('Meet keeper',()=>hit('site',i)))+(!world?btn('Find chest',()=>hit('chest',i)):'')+rows(Array.from({length:20},(_,j)=>{let l=i*20+j;return btn((l<p.level?'✓ ':l>p.level?'🔒 ':'▶ ')+(l+1)+' · '+lessons[l>>1][0]+' '+(j%10===9?'👑':j%2?'Ⅱ':'Ⅰ'),()=>{if(l<=p.level)quest(l)},'left')}).join('')))}
+ panel('Island '+(i+1),districts[i],pair(btn('Travel here',()=>adventure(i),'primary')+btn('Meet keeper',()=>hit('site',i)))+(!world?btn('Find chest',()=>hit('chest',i)):'')+rows(Array.from({length:20},(_,j)=>{let l=i*20+j;return btn((l<p.level?'✓ ':l>p.level?'🔒 ':'▶ ')+(l+1)+' · '+models[l].name+' '+(j%10===9?'👑':''),()=>{if(l<=p.level)quest(l)},'left')}).join('')))}
 function discover(){let e=E.find(e=>!(e[1] in p.stars));if(e)p.stars[e[1]]=0;return e}
 function answers(topic,q,a,b,why,next,again){
  let opts=[a,b];if(Math.random()<.5)opts.reverse()
@@ -148,13 +148,25 @@ function recall(l){
  })).join('')))
 }
 
+function tour(i){
+ if(!world)return toast('3D still loading or unavailable on this device.')
+ close()
+ for(let b of ui.querySelectorAll('[data-act]'))delete actions[b.dataset.act]
+ world.update(p,true);world.inside(i)
+ ui.className='tour'
+ ui.innerHTML='<header>'+btn('Home',home)+'<div class="pill">'+districts[i]+'</div></header><section><h2>'+world.roomName(i)+'</h2>'+pair(btn('← Previous',()=>tour((i+9)%10))+btn('Next lab →',()=>tour((i+1)%10)))+rows(btn('Try these 20 experiments',()=>gallery(i),'primary'))+'</section>'
+}
+function gallery(i){
+ if(i===undefined)return panel('Free practice','200 experiments',note('Pick a district. Practice leaves campaign progress unchanged.')+rows(districts.map((name,j)=>btn(name,()=>gallery(j))).join('')))
+ panel('Free practice',districts[i],pair(btn('All districts',()=>gallery())+(menu?btn('Preview 3D lab',()=>tour(i),'primary'):(i<=zone()?btn('Enter lab',()=>interior(i)):'')))+rows(models.slice(20*i,20*i+20).map((m,j)=>btn((20*i+j+1)+' · '+m.name,()=>quest(20*i+j,'practice'),'left')).join('')))
+}
 function quest(l,preview=false){
  if(!preview&&(!user||!Number.isInteger(l)||l>p.level||l<0||l>=200))return
- const c=city(),i=Math.floor(l/20),id=l>>1,mode=l%2,lesson=lessons[id],m=models[id],boss=l%10===9
+ const c=city(),i=Math.floor(l/20),id=l>>1,mode=l%2,lesson=lessons[id],m=models[l],boss=l%10===9
  const sym=symbolAt(l),tag=districts[i]+' · '+(l+1)+'/200',event=events[Math.floor(l/10)]
- const current=preview?{step:5,failures:0}:(c.stage[l]??={step:0,failures:0})
+ const current=preview?{step:preview===true?5:4,failures:0}:(c.stage[l]??={step:0,failures:0})
  const move=step=>{current.step=step;save();resume()}
- const hint=(model=m)=>model.formula||lessons[models.indexOf(model)][1]
+ const hint=(model=m)=>model.formula||lessons[models.indexOf(model)>>1][1]
  const mission=boss?event:m.name
  function resume(){
    if(current.step===0)return briefing()
@@ -163,7 +175,7 @@ function quest(l,preview=false){
    if(current.step===3)return verify()
    if(current.step===4)return bench(m,'apply')
    if(current.step===5)return bench(null,'ship')
-   if(current.step>=6)return bench(models[emergency()[current.step-6][0]],'repair')
+   if(current.step>=6)return bench(models[emergency()[current.step-6][0]*2+emergency()[current.step-6][1]],'repair')
  }
  function briefing(){
   const part=projects.find(a=>a[0]===sym)
@@ -171,7 +183,7 @@ function quest(l,preview=false){
    note('<b>Field kit · '+sym+'</b><p>'+part[3]+'</p>Bring a reference sample to the bench. The sample stays in your collection.')+
    rows(btn((p.stars[sym]===undefined?'Collect ':'Pack ')+sym+' & enter lab',()=>{
     p.stars[sym]??=0;move(1)
-   },'primary')+btn('Read aloud',speak)+btn('Explore this island',()=>adventure(i))+btn('Walk into the workshop',()=>interior(i))))
+   },'primary')+btn('Read aloud',speak)+btn('Explore this island',()=>adventure(i))+btn(world?'Walk into '+world.roomName(i):'District missions',()=>interior(i))))
  }
  function emergency(){
    const k=Math.floor(l/10)
@@ -182,16 +194,15 @@ function quest(l,preview=false){
  function bench(model,kind){
    let ship=kind==='ship',explore=kind==='explore',repair=kind==='repair'
    const test=ship?{min:0,max:10,name:'Iron freight',control:'Cargo · tonnes',formula:'Draft = total mass ÷ (water density × length × width). Fresh water is 1 tonne/m³. The hull weighs 4 tonnes and is 4 m long. Design draft limit is 1 m.'}:model
-   let index=repair?emergency()[current.step-6][1]:mode
-   let target=ship?8:test.targets[index],goal=ship?'Carry 8,000 kg at 1 m draft or less.':test.measure(target)
-   let start=ship?0:explore?(mode?test.max:test.min):target===test.max?test.min:test.max
+   let target=ship?8:test.tx,goal=ship?'Carry 8,000 kg at 1 m draft or less.':test.goal
+   let start=ship?0:test.start
    let setting=start,w=2,result,seen=false
    const heading=ship?'Harbor crossing':repair?event:test.name
    const counter=preview?'Practice • no progress changes':explore?'1 · Experiment':repair?'Emergency '+(current.step-5)+' / 3':boss?'Emergency 3 / 3':'3 · Apply'
    panel(counter+' · Level '+(l+1),heading,
-    '<div class="brief">'+(explore?'Predict what will change. Drag the model or use the controls.':(repair?test.name+' · ':'')+'<b>Target</b> '+esc(goal))+'</div>'+
-    '<div class="instrument" id="rig"><canvas width="720" height="348" aria-label="'+esc(test.name)+' model. Swipe sideways to adjust."></canvas><output aria-live="polite"></output><div class="row"><label for="control">'+test.control+'</label><b class="number"></b></div><div class="dial"><button class="minus" aria-label="Decrease">−</button><input id="control" type="range"><button class="plus" aria-label="Increase">+</button></div>'+
-    (ship?'<button class="wider">Change hull width · <span class="width"></span></button>':'')+'</div>'+
+    '<div class="brief">'+(ship?'':esc(test.job)+'.<br>')+(explore?'Drag sideways to change the first setting, up or down for the second. Try changing one at a time.':(repair?test.name+' · ':'')+'<b>Target</b> '+esc(goal))+'</div>'+
+    '<div class="instrument" id="rig"><canvas width="720" height="348" aria-label="'+esc(test.name)+' model. Swipe sideways to adjust."></canvas><output aria-live="polite"></output><div class="row"><label for="control">'+(ship?'':'A · ')+test.control+'</label><b class="number"></b></div><div class="dial"><button class="minus" aria-label="Decrease">−</button><input id="control" type="range"><button class="plus" aria-label="Increase">+</button></div>'+
+    (ship?'<button class="wider">Change hull width · <span class="width"></span></button>':'<div class="row"><label for="second">B · '+esc(test.B.name)+'</label><b class="other"></b></div><div class="dial"><button class="down" aria-label="Decrease '+esc(test.B.name)+'">−</button><input type="range" id="second"><button class="up" aria-label="Increase '+esc(test.B.name)+'">+</button></div><button class="pinTrial">Pin reading</button><div class="comparison"></div>')+'</div>'+
     '<div role="status" id="labHint">Adjust one setting to begin.</div>'+
     '<div class="stack"><button class="primary" id="run" disabled>'+(explore?'Record trial & learn':ship?'Launch cargo ship':repair?'Test repair':'Run field test')+'</button></div>'+
     (explore?'':note('<small>Field guide</small><p>'+esc(ship?test.formula:hint(test))+'</p>'))+
@@ -199,22 +210,23 @@ function quest(l,preview=false){
     (explore||preview?'':rows(btn('Review the science',()=>move(2)))))
    const run=$('#run')
    rig($('#rig'),test,start,(x,out,width)=>{
-    setting=x;result=out;w=width;seen=seen||x!==start
+    setting=x;result=out;w=width;seen=seen||x!==start||(!ship&&width!==test.B.min)
     run.disabled=!seen
-    $('#labHint').textContent=seen?(explore?'Compare with the start · '+test.measure(start):'Check the result against your target.'):'Adjust one setting to begin.'
+    $('#labHint').textContent=seen?(explore?'Compare with the start · '+test.measure(start,test.B.min):'Check the result against your target.'):'Adjust one setting to begin.'
    },ship)
    run.onclick=()=>{
     if(!seen)return
-    const log=test.name+' · '+test.control+' '+(test.labels?.[setting]??setting)+' → '+result
+    const log=test.name+' · '+test.control+' '+(ship?setting+' · width '+w+' m':test.label(setting,w))+' → '+result
     if(!preview){p.experiments++;p.last=log;c.recent.unshift(log);c.recent.length=Math.min(8,c.recent.length)}
-    if(explore){current.trial=log;current.start=test.measure(start);return move(2)}
+    if(explore){current.trial=log;current.start=test.control+' '+test.label(start,test.B.min)+' → '+test.measure(start,test.B.min);return move(2)}
     let ok=ship?setting===8&&4+setting<=4*w:result===goal
     if(!preview)record(p,l,repair||ship||mode?4:3,ok)
     if(!ok){
      current.failures++;if(!preview)save()
-     $('#labHint').textContent=ship?(setting!==8?'One tonne equals 1,000 kg. Match the shipment exactly.':'The draft is too deep. Widen the hull.'):(test.labels?'Try a different sample. ':setting<target?'Increase the control. ':'Decrease the control. ')+(current.failures>1?'Pip suggests '+(test.labels?.[target]??target)+' for this test.':'Compare the reading with the target.')
+     $('#labHint').textContent=ship?(setting!==8?'One tonne equals 1,000 kg. Match the shipment exactly.':'The draft is too deep. Widen the hull.'):(current.failures>1?'Try '+test.control+' '+test.label(test.tx,test.ty)+'.':w!==test.ty?'Try changing '+test.B.name+' and watch the reading.':'Hold '+test.B.name+' steady and adjust '+test.control+'.')
      return
     }
+    if(preview==='practice')return panel('Practice complete',test.name,note(esc(log))+'<p>'+esc(test.formula)+'</p>'+rows(btn('Try again',()=>quest(l,'practice'))+btn('More experiments',()=>gallery(i),'primary')))
     if(preview)return panel('Harbor training','Cargo delivered!',note('Eight tonnes of iron plus the four-tonne hull displace 12 m³ of fresh water. With your '+w+' m width the draft is '+(12/(4*w)).toFixed(2)+' m. Play level 32 to put the route into service.')+rows(btn('Try again',()=>quest(31,true))+btn('Back to city',close,'primary')))
     if(repair)return move(current.step===6?7:4)
     if(!ship&&l===31)return move(5)
@@ -223,12 +235,12 @@ function quest(l,preview=false){
    }
  }
  function pip(test=m,ship=false){
-  let row=ship?lesson:lessons[models.indexOf(test)],equation=ship?test.formula:hint(test)
-  let example=ship?'Try a 2 t load on a 2 m wide hull. (4 + 2) ÷ (1 × 4 × 2) = 0.75 m.':test===m&&formulas[id+1]?formulas[id+1][mode]:'Set '+test.control+' to '+(test.labels?.[test.min]??test.min)+' and look for '+test.measure(test.min)+'.'
+  let row=ship?lesson:lessons[models.indexOf(test)>>1],equation=ship?test.formula:hint(test)
+  let example=ship?'Try a 2 t load on a 2 m wide hull. (4 + 2) ÷ (1 × 4 × 2) = 0.75 m.':!$('#rig')&&test===m&&formulas[id+1]?formulas[id+1][mode]:'Try '+test.control+' '+test.label(test.max,test.B.max)+' for a reading of '+test.measure(test.max,test.B.max)+'.'
   let content=$('#labHint')||$('#pipText')
   if(!content)return
   content.innerHTML='<div class="panel guide"><b>Pip · '+(current.failures?'Let’s slow down':'Your field guide')+'</b>'+
-   [['Show me',ship?'Load crates. Change the width and watch the black line.':'Move '+test.control+' from '+(test.labels?.[test.min]??test.min)+' to '+(test.labels?.[test.max]??test.max)+'. The reading changes from '+test.measure(test.min)+' to '+test.measure(test.max)+'.'],
+   [['Show me',ship?'Load crates. Change the width and watch the black line.':'Move '+test.control+' with '+test.B.name+' at '+(test.B.labels?.[test.B.min]??test.B.min)+'. Move from '+(test.labels?.[test.min]??test.min)+' to '+(test.labels?.[test.max]??test.max)+'. The reading changes from '+test.measure(test.min)+' to '+test.measure(test.max)+'.'],
     ['Teach me',ship?'A wider hull displaces more water for each meter it sinks.':row[1]],['Formula & meaning',equation],['Walk me through it',example]].map(([title,copy],j)=>'<details '+(j===(current.failures?3:0)?'open':'')+'><summary>'+title+'</summary><p>'+esc(copy)+'</p></details>').join('')+($('#rig')?'<button id="demonstrate">Run demo</button> ':'')+'<button id="dismiss">Let me try</button></div>'
    $('#dismiss').onclick=()=>content.innerHTML=''
    if($('#demonstrate'))$('#demonstrate').onclick=()=>{
@@ -255,7 +267,7 @@ function quest(l,preview=false){
    move(boss?6:4)
   }
   let controls=number?'<form id="solution"><label>Answer '+(number[2]||number[3]||'')+'</label><input class="wide" id="num" inputmode="'+(/[−-]/.test(number[1])?'text':'decimal')+'" required aria-label="Answer" placeholder="Number only"><button class="primary wide">Test answer</button></form>':rows([a,b].sort(()=>Math.random()-.5).map(x=>btn(esc(x),()=>check(x===a))).join(''))
-  panel(tag,lesson[0],'<h3>'+esc(q)+'</h3>'+note(esc(lesson[1]))+(m.formula?'<div class="equation">'+esc(m.formula)+'</div>':'')+(substitution?'<p><small>Set it up</small><br>'+esc(substitution)+'</p>':'')+controls+'<div role="status" id="feedback"></div><div id="pipText"></div>'+pair(btn('Pip • Help',()=>pip())+btn('Read aloud',speak))+rows(btn('Back to my trial',()=>move(2))))
+  panel(tag,lesson[0],'<h3>'+esc(q)+'</h3>'+note(esc(lesson[1]))+(m.formula?'<div class="equation">'+esc('Lab rule · '+m.formula)+'</div>':'')+(substitution?'<p><small>Set it up</small><br>'+esc(substitution)+'</p>':'')+controls+'<div role="status" id="feedback"></div><div id="pipText"></div>'+pair(btn('Pip • Help',()=>pip())+btn('Read aloud',speak))+rows(btn('Back to my trial',()=>move(2))))
   if(number)$('#solution').onsubmit=e=>{e.preventDefault();let value=$('#num').value.trim().replace('−','-');if(!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(value))return $('#feedback').textContent='Enter a number without the units.';check(+value===Number(number[1].replace('−','-')))}
  }
  resume()
@@ -314,6 +326,7 @@ async function pin(){let hash=ls['rise.pin']
 setInterval(()=>{if(user&&(!menu||$('#model')||$('#live'))&&!document.hidden&&!failed){p.time+=5;if((!menu||$('#live'))&&p.time%60<5)advance();save()}},5000)
 
 home()
+if(location.hash==='#experiments')gallery()
 if(location.hash==='#harbor')quest(31,true)
-import('./world.js?v=city4').then(({start})=>{world=start($('#world'),hit,field);world.update(p,menu);if(!menu){world.go(loc);hud()}}).catch(e=>{console.warn(e);toast('3D unavailable • use Map to explore')})
+import('./world.js?v=city5').then(({start})=>{world=start($('#world'),hit,field);world.update(p,menu);if(!menu){world.go(loc);hud()}}).catch(e=>{console.warn(e);toast('3D unavailable • use Map to explore')})
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
