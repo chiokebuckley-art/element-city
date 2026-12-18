@@ -48,3 +48,28 @@ progress{width:100%;accent-color:#009d8d}.demo{display:block;width:100%;backgrou
 @media(max-width:430px){.playing header>*{font-size:12px;padding:8px}.playing header button{min-width:38px}#stick{width:116px;height:116px}#compass{font-size:12px}}
 @media(max-height:570px){#pilot{--bottom:62px}#stick{width:100px;height:100px}#stick div{width:44px;height:44px}#jump{bottom:calc(var(--bottom) + 58px)}#use{height:50px}#view{top:62px}#compass{top:9px;left:50%;transform:translateX(-50%);max-width:39vw;font-size:12px}.playing header{justify-content:flex-end}.playing header button:first-child{margin-right:auto;max-width:19vw}.playing .mission{margin-top:7px}.playing .pill{display:none}.playing nav button{padding:6px;min-height:35px}}
 #pilot #compass{pointer-events:auto;padding:4px 12px 4px 5px;text-align:left;min-height:40px;border:1px solid #ffffff55;border-radius:30px}
+#sheet{touch-action:manipulation;overflow-wrap:anywhere}
+#sheet button{min-width:0}
+#sheet .instrument,.dispatch{background:linear-gradient(145deg,#103456,#091f39);border:1px solid #25567a;color:#eaf8ff;border-radius:20px;padding:14px;margin:10px 0}
+#sheet .instrument canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+#sheet .instrument output{display:block;color:#79f5d9;font:600 21px Round,system-ui;min-height:36px;padding:6px 0}
+.instrument .row{margin-top:8px}
+.instrument button{color:#102f51}
+.dispatch small{color:#83f6da}
+.instrument .number{color:#ffdf79}
+#sheet .dial{display:grid;grid-template-columns:54px minmax(0,1fr) 54px;align-items:center;gap:8px;margin:8px 0}
+#sheet .dial button{height:54px;font-size:24px;touch-action:manipulation}
+#sheet .dial input{min-width:0;background:none;border:0}
+#sheet .equation{padding:14px;border-left:4px solid #077d76;background:#d6f5e9;border-radius:12px;line-height:1.55}
+#sheet .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.metrics>div{display:grid;background:white;border:1px solid #cee6ed;border-radius:14px;padding:12px;gap:5px}
+.metrics progress{width:100%;accent-color:#008f84}
+.metrics small{font-size:10px}
+#solution input,#solution button,.instrument .wider{display:block;margin:9px 0;width:100%;font-size:18px}
+#sheet .guide details{background:white;border-radius:10px;margin:8px 0;padding:10px}
+#sheet summary{cursor:pointer;padding:10px 0}
+#labHint,#feedback,.brief{line-height:1.45}
+#feedback{color:#9b4303}
+#sheet .guide{padding:10px}
+#sheet .stack .primary{margin-bottom:3px}
+#sheet .instrument .row label{font-size:16px}
